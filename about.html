@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目开发日志 — PCT-100</title>
+<style>
+  :root {
+    --primary: #1a73e8; --primary-light: #e8f0fe; --bg: #f8fafc; --card: #ffffff;
+    --text: #1e293b; --text-secondary: #64748b; --border: #e2e8f0;
+    --success: #16a34a; --warning: #ea580c; --danger: #dc2626; --info: #0891b2;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.7;
+  }
+
+  /* ── Nav ── */
+  .nav { position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(255,255,255,0.88); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:0 24px; }
+  .nav-inner { max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; height:56px; }
+  .nav-logo { font-weight:700; font-size:1.1rem; color:var(--primary); text-decoration:none; }
+  .nav-links { display:flex; gap:6px; list-style:none; flex-wrap:wrap; }
+  .nav-links a { text-decoration:none; color:var(--text-secondary); font-size:0.85rem; font-weight:500; padding:6px 14px; border-radius:8px; transition:all .2s; }
+  .nav-links a:hover { color:var(--primary); background:var(--primary-light); }
+  .nav-links a.active { color:var(--primary); background:var(--primary-light); font-weight:600; }
+
+  /* ── Page Hero ── */
+  .page-hero { margin-top:56px; background:linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f3460 100%); color:#fff; text-align:center; padding:56px 24px 48px; position:relative; overflow:hidden; }
+  .page-hero::before { content:""; position:absolute; top:-50%; left:-20%; width:140%; height:200%; background:radial-gradient(ellipse at 30% 50%, rgba(124,58,237,0.15) 0%, transparent 60%), radial-gradient(ellipse at 70% 30%, rgba(26,115,232,0.12) 0%, transparent 50%); }
+  .page-hero h1 { font-size:2.2rem; font-weight:800; position:relative; }
+  .page-hero .subtitle { font-size:1rem; color:#94a3b8; margin-top:8px; position:relative; }
+  .breadcrumb { position:relative; margin-top:12px; font-size:0.8rem; color:#64748b; }
+  .breadcrumb a { color:#94a3b8; text-decoration:none; }
+  .breadcrumb a:hover { color:#fff; }
+
+  /* ── Common ── */
+  .container { max-width:1100px; margin:0 auto; padding:0 24px; }
+  section { padding:56px 0; }
+  section.alt { background:#fff; }
+  .section-title { font-size:1.6rem; font-weight:700; text-align:center; margin-bottom:8px; }
+  .section-desc { text-align:center; color:var(--text-secondary); margin-bottom:36px; max-width:640px; margin-left:auto; margin-right:auto; }
+
+  /* ── Cards ── */
+  .card-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:20px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:28px; transition:box-shadow .25s, transform .25s; }
+  .card:hover { box-shadow:0 8px 30px rgba(0,0,0,0.08); transform:translateY(-2px); }
+  .card-icon { font-size:2rem; margin-bottom:12px; }
+  .card h3 { font-size:1.05rem; margin-bottom:8px; }
+  .card p, .card ul { color:var(--text-secondary); font-size:0.9rem; }
+  .card ul { padding-left:18px; }
+  .card ul li { margin-bottom:4px; }
+
+  /* ── Timeline ── */
+  .timeline { position:relative; padding-left:40px; max-width:800px; margin:0 auto; }
+  .timeline::before { content:""; position:absolute; left:14px; top:8px; bottom:8px; width:2px; background:linear-gradient(to bottom, var(--primary), var(--info), #7c3aed); border-radius:1px; }
+  .tl-item { position:relative; margin-bottom:32px; padding-left:28px; }
+  .tl-item::before { content:""; position:absolute; left:-30px; top:8px; width:14px; height:14px; border-radius:50%; background:var(--primary); border:3px solid #fff; box-shadow:0 0 0 2px var(--primary); }
+  .tl-item.milestone::before { background:var(--warning); box-shadow:0 0 0 2px var(--warning); width:18px; height:18px; left:-32px; top:6px; }
+  .tl-ver { font-size:0.8rem; font-weight:700; color:var(--primary); }
+  .tl-date { font-size:0.75rem; color:var(--text-secondary); margin-left:8px; }
+  .tl-title { font-weight:600; margin:4px 0; font-size:1rem; }
+  .tl-desc { font-size:0.875rem; color:var(--text-secondary); }
+  .tl-tags { margin-top:6px; display:flex; gap:6px; flex-wrap:wrap; }
+
+  /* ── Tag ── */
+  .tag { display:inline-block; padding:2px 10px; border-radius:12px; font-size:0.72rem; font-weight:600; }
+  .tag-blue { background:#dbeafe; color:#1d4ed8; }
+  .tag-green { background:#dcfce7; color:#16a34a; }
+  .tag-orange { background:#ffedd5; color:#ea580c; }
+  .tag-purple { background:#f3e8ff; color:#7c3aed; }
+  .tag-red { background:#fee2e2; color:#b91c1c; }
+
+  /* ── Spec Table ── */
+  .spec-table { width:100%; border-collapse:collapse; border-radius:12px; overflow:hidden; border:1px solid var(--border); }
+  .spec-table th, .spec-table td { padding:12px 20px; text-align:left; font-size:0.9rem; }
+  .spec-table th { background:#f1f5f9; font-weight:600; color:var(--text); width:160px; white-space:nowrap; }
+  .spec-table td { background:#fff; color:var(--text-secondary); }
+  .spec-table tr:not(:last-child) th, .spec-table tr:not(:last-child) td { border-bottom:1px solid var(--border); }
+
+  /* ── Code ── */
+  .code-block { background:#1e293b; color:#e2e8f0; padding:16px 20px; border-radius:10px; font-family:"SF Mono","Fira Code","Consolas",monospace; font-size:0.78rem; overflow-x:auto; white-space:pre; line-height:1.55; }
+
+  /* ── Highlight ── */
+  .hl-box { padding:16px 20px; border-radius:8px; font-size:0.9rem; margin:16px 0; }
+  .hl-info { background:#e8f0fe; border-left:4px solid var(--primary); }
+
+  /* ── Thread diagram ── */
+  .thread-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:16px; }
+  .thread-card { border-radius:12px; overflow:hidden; border:1px solid var(--border); }
+  .thread-header { padding:14px 20px; font-weight:700; font-size:0.95rem; display:flex; align-items:center; gap:8px; }
+  .thread-body { padding:16px 20px; background:#fff; font-size:0.85rem; color:var(--text-secondary); }
+  .thread-body ul { padding-left:18px; }
+  .thread-body li { margin-bottom:4px; }
+  .t-main .thread-header { background:#eff6ff; color:#1d4ed8; }
+  .t-mqtt .thread-header { background:#f0fdf4; color:#166534; }
+  .t-led  .thread-header { background:#fefce8; color:#92400e; }
+
+  /* ── Footer ── */
+  footer { background:#0f172a; color:#94a3b8; text-align:center; padding:40px 24px; font-size:0.85rem; }
+  footer a { color:#60a5fa; text-decoration:none; }
+  footer a:hover { text-decoration:underline; }
+
+  @media (max-width:768px) {
+    .page-hero h1 { font-size:1.6rem; }
+    .nav-links a { font-size:0.76rem; padding:4px 10px; }
+    section { padding:40px 0; }
+    .section-title { font-size:1.35rem; }
+    .timeline { padding-left:32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ Navigation ═══════════════ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">📘 PCT-100</a>
+    <ul class="nav-links">
+      <li><a href="index.html">产品说明书</a></li>
+      <li><a href="guide.html">MQTT 实训指南</a></li>
+      <li><a href="about.html" class="active">开发日志</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ═══════════════ Hero ═══════════════ -->
+<header class="page-hero">
+  <h1>🛠️ 项目开发日志与技术栈</h1>
+  <p class="subtitle">PCT-100 化工控制实训装置 — 从设计到实现的全过程记录</p>
+  <p class="breadcrumb"><a href="index.html">产品说明书</a> &nbsp;/&nbsp; 开发日志</p>
+</header>
+
+<!-- ═══════════════ 项目概况 ═══════════════ -->
+<section id="overview">
+  <div class="container">
+    <h2 class="section-title">项目概况</h2>
+    <p class="section-desc">PCT_100_CTL 是一款面向化工自动化实训教学的嵌入式控制平台</p>
+
+    <table class="spec-table" style="max-width:700px; margin:0 auto;">
+      <tr><th>项目名称</th><td>PCT_100_CTL</td></tr>
+      <tr><th>设备型号</th><td>PCT-100</td></tr>
+      <tr><th>设备 ID</th><td>PCT_100_020</td></tr>
+      <tr><th>当前版本</th><td><span class="tag tag-green">V1.11</span></td></tr>
+      <tr><th>作者</th><td>hzy&lz</td></tr>
+      <tr><th>更新日期</th><td>2026-06-03</td></tr>
+      <tr><th>开发平台</th><td>Arduino IDE + ESP32-C3 开发板</td></tr>
+      <tr><th>代码规模</th><td>~1200 行 C++，9 个模块（.cpp/.h 配对）</td></tr>
+      <tr><th>开源协议</th><td>MIT License（待定）</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════ 技术栈 ═══════════════ -->
+<section id="tech-stack" class="alt">
+  <div class="container">
+    <h2 class="section-title">技术栈</h2>
+    <p class="section-desc">PCT-100 使用的全部软件库、框架和工具链</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">🔵</div>
+        <h3>Arduino Core (ESP32)</h3>
+        <p>Espressif 官方 Arduino-ESP32 框架，提供 WiFi、FreeRTOS、GPIO 等底层 API。编译工具链：RISC-V GCC。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🧵</div>
+        <h3>FreeRTOS</h3>
+        <p>ESP32-C3 SDK 内置的实时操作系统。3 线程并行 + 1 互斥量保护共享状态。任务调度基于优先级抢占。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📡</div>
+        <h3>PubSubClient</h3>
+        <p>轻量级 MQTT 客户端库，基于 TCP 实现 MQTT v3.1.1 协议。负责 Broker 连接、消息收发和 Keep-Alive。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📋</div>
+        <h3>ArduinoJson</h3>
+        <p>高效的 JSON 序列化/反序列化库。MQTT 指令解析和状态报文生成均使用此库，支持静态内存分配。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌡️</div>
+        <h3>DallasTemperature</h3>
+        <p>DS18B20 数字温度传感器驱动库，支持 OneWire 总线协议。使用异步模式（request + read 分离）避免阻塞主循环。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🖥️</div>
+        <h3>U8g2 (SH1106)</h3>
+        <p>单色 OLED 图形库，I²C 硬件接口驱动 128×64 显示屏。字符+图标混合布局，2 秒刷新。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">💡</div>
+        <h3>Adafruit NeoPixel</h3>
+        <p>WS2812 智能 LED 驱动库。单线协议控制 RGB 颜色和亮度，6 种灯效模式由独立 FreeRTOS 任务驱动。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">💾</div>
+        <h3>Preferences (NVS)</h3>
+        <p>ESP32 非易失性存储库。WiFi 配网信息和 MQTT 配置持久化到 Flash，断电不丢失。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 软件架构 ═══════════════ -->
+<section id="architecture">
+  <div class="container">
+    <h2 class="section-title">软件架构</h2>
+    <p class="section-desc">基于 FreeRTOS 的三线程并发模型，互斥量保障数据一致性</p>
+
+    <h3 style="text-align:center; margin-bottom:20px;">线程模型</h3>
+    <div class="thread-grid">
+      <div class="thread-card t-main">
+        <div class="thread-header">🔵 主线程 (loop) — 最高优先级</div>
+        <div class="thread-body">
+          <p><strong>职责：</strong>传感器采集、按键扫描、继电器驱动、OLED 刷新、WiFi 维护、串口交互</p>
+          <ul>
+            <li>按键轮询 + 中断检测合并处理</li>
+            <li>光照传感器 ADC 读取（同步）</li>
+            <li>温度传感器异步请求 + 结果读取</li>
+            <li>自动模式决策逻辑（光控 + 温控）</li>
+            <li>继电器状态更新驱动 GPIO6/GPIO7</li>
+            <li>OLED 2s 定时刷新</li>
+            <li>WiFi 状态维护 + 串口配网</li>
+            <li>串口 MQTT 命令入口</li>
+          </ul>
+        </div>
+      </div>
+      <div class="thread-card t-mqtt">
+        <div class="thread-header">🟢 线程一 (MQTT) — 优先级 1</div>
+        <div class="thread-body">
+          <p><strong>职责：</strong>MQTT 连接维护、消息收发、状态发布</p>
+          <ul>
+            <li>MQTT Broker 连接/重连（5s 间隔）</li>
+            <li>订阅 command 主题 + 消息回调</li>
+            <li>5 条指令解析与分发</li>
+            <li>10s 定时状态上报（JSON）</li>
+            <li>响应主线程的立即发布请求</li>
+            <li>堆栈大小：8192 字节</li>
+          </ul>
+        </div>
+      </div>
+      <div class="thread-card t-led">
+        <div class="thread-header">🟡 线程二 (LED) — 优先级 0（最低）</div>
+        <div class="thread-body">
+          <p><strong>职责：</strong>WS2812 LED 动画渲染</p>
+          <ul>
+            <li>7 级优先级灯效判定</li>
+            <li>6 种动画模式颜色计算</li>
+            <li>颜色插值（Lerp）平滑过渡</li>
+            <li>最不干扰主逻辑，仅读取共享状态</li>
+            <li>堆栈大小：3072 字节</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="text-align:center; margin:36px 0 20px;">模块依赖关系</h3>
+    <div class="topo" style="background:#fff; border:1px solid var(--border); border-radius:16px; padding:32px; text-align:center; overflow-x:auto;">
+      <svg viewBox="0 0 820 400" xmlns="http://www.w3.org/2000/svg" style="max-width:820px;">
+        <defs>
+          <marker id="md" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#94a3b8"/></marker>
+        </defs>
+        <!-- Main sketch -->
+        <rect x="320" y="10" width="180" height="48" rx="12" fill="#eff6ff" stroke="#1a73e8" stroke-width="2.5"/>
+        <text x="410" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3b5f">PCT-100.ino (loop)</text>
+        <!-- Dependencies row 1 -->
+        <rect x="40" y="100" width="130" height="44" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="105" y="118" text-anchor="middle" font-size="10" font-weight="600" fill="#5b21b6">key.cpp</text>
+        <text x="105" y="133" text-anchor="middle" font-size="8" fill="#64748b">按键扫描</text>
+        <line x1="170" y1="122" x2="320" y2="34" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#md)"/>
+        <rect x="200" y="100" width="130" height="44" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="265" y="118" text-anchor="middle" font-size="10" font-weight="600" fill="#5b21b6">exti.cpp</text>
+        <text x="265" y="133" text-anchor="middle" font-size="8" fill="#64748b">中断+模式</text>
+        <line x1="330" y1="122" x2="360" y2="58" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#md)"/>
+        <rect x="370" y="100" width="130" height="44" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="435" y="118" text-anchor="middle" font-size="10" font-weight="600" fill="#5b21b6">relay.cpp</text>
+        <text x="435" y="133" text-anchor="middle" font-size="8" fill="#64748b">继电器驱动</text>
+        <line x1="435" y1="100" x2="435" y2="58" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#md)"/>
+        <rect x="540" y="100" width="140" height="44" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="610" y="118" text-anchor="middle" font-size="10" font-weight="600" fill="#166534">SensorManager</text>
+        <text x="610" y="133" text-anchor="middle" font-size="8" fill="#64748b">光照+温度</text>
+        <line x1="610" y1="100" x2="500" y2="58" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#md)"/>
+        <!-- Dependencies row 2 -->
+        <rect x="680" y="100" width="120" height="44" rx="8" fill="#fefce8" stroke="#ea580c" stroke-width="1.5"/>
+        <text x="740" y="118" text-anchor="middle" font-size="10" font-weight="600" fill="#9a3412">display.cpp</text>
+        <text x="740" y="133" text-anchor="middle" font-size="8" fill="#64748b">OLED SH1106</text>
+        <line x1="680" y1="122" x2="500" y2="40" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#md)"/>
+        <!-- Task 1 -->
+        <rect x="160" y="190" width="180" height="48" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+        <text x="250" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">🧵 线程一: MQTT</text>
+        <text x="250" y="228" text-anchor="middle" font-size="9" fill="#64748b">优先级 1 · 堆栈 8192B</text>
+        <rect x="20" y="280" width="130" height="44" rx="8" fill="#e0f2fe" stroke="#0891b2" stroke-width="1.5"/>
+        <text x="85" y="298" text-anchor="middle" font-size="10" font-weight="600" fill="#0e7490">MqttManager</text>
+        <text x="85" y="313" text-anchor="middle" font-size="8" fill="#64748b">PubSub+ArduinoJson</text>
+        <line x1="150" y1="302" x2="200" y2="238" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#md)"/>
+        <rect x="200" y="280" width="140" height="44" rx="8" fill="#e0f2fe" stroke="#0891b2" stroke-width="1.5"/>
+        <text x="270" y="298" text-anchor="middle" font-size="10" font-weight="600" fill="#0e7490">WiFiManager</text>
+        <text x="270" y="313" text-anchor="middle" font-size="8" fill="#64748b">WiFi+配网</text>
+        <line x1="270" y1="280" x2="260" y2="238" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#md)"/>
+        <!-- Task 2 -->
+        <rect x="480" y="190" width="180" height="48" rx="12" fill="#fefce8" stroke="#ea580c" stroke-width="2.5"/>
+        <text x="570" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">💡 线程二: LED</text>
+        <text x="570" y="228" text-anchor="middle" font-size="9" fill="#64748b">优先级 0 · 堆栈 3072B</text>
+        <rect x="500" y="280" width="140" height="44" rx="8" fill="#fefce8" stroke="#ea580c" stroke-width="1.5"/>
+        <text x="570" y="298" text-anchor="middle" font-size="10" font-weight="600" fill="#9a3412">NeoPixelManager</text>
+        <text x="570" y="313" text-anchor="middle" font-size="8" fill="#64748b">WS2812 · 6 种灯效</text>
+        <line x1="570" y1="280" x2="570" y2="238" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#md)"/>
+        <!-- g_stateMux -->
+        <rect x="300" y="340" width="220" height="36" rx="18" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <text x="410" y="363" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">🔒 g_stateMux (互斥量)</text>
+        <line x1="410" y1="340" x2="410" y2="328" stroke="#dc2626" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="420" y="335" font-size="8" fill="#dc2626">保护所有跨线程共享变量</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 版本历史 ═══════════════ -->
+<section id="changelog" class="alt">
+  <div class="container">
+    <h2 class="section-title">版本历史</h2>
+    <p class="section-desc">PCT-100 固件迭代记录（基于 Git 提交历史）</p>
+
+    <div class="timeline">
+      <div class="tl-item milestone">
+        <span class="tl-ver">V1.16</span><span class="tl-date">最新</span>
+        <div class="tl-title">多彩灯功能完善</div>
+        <div class="tl-desc">NeoPixelManager 灯效系统成熟，6 种灯效模式完整实现，颜色插值算法优化，状态判定逻辑完善。</div>
+        <div class="tl-tags"><span class="tag tag-green">LED</span><span class="tag tag-purple">优化</span></div>
+      </div>
+
+      <div class="tl-item milestone">
+        <span class="tl-ver">V1.15</span><span class="tl-date">2026-05</span>
+        <div class="tl-title">MQTT 终极无暇版</div>
+        <div class="tl-desc">MQTT 通信达到稳定版本。优化重连机制、消息回调线程安全、状态发布去重。5 条指令全部稳定可用。</div>
+        <div class="tl-tags"><span class="tag tag-blue">MQTT</span><span class="tag tag-green">稳定版</span></div>
+      </div>
+
+      <div class="tl-item">
+        <span class="tl-ver">V1.14</span><span class="tl-date">2026-05</span>
+        <div class="tl-title">MQTT 最终版</div>
+        <div class="tl-desc">完成 MQTT 指令解析、JSON 序列化/反序列化、定时状态上报。指令处理函数全部实现。</div>
+        <div class="tl-tags"><span class="tag tag-blue">MQTT</span><span class="tag tag-purple">JSON</span></div>
+      </div>
+
+      <div class="tl-item">
+        <span class="tl-ver">V1.13</span><span class="tl-date">2026-05</span>
+        <div class="tl-title">MQTT 2.0 升级</div>
+        <div class="tl-desc">重构 MQTT 通信层，从单线程轮询升级为独立 FreeRTOS 任务。引入 g_stateMux 互斥量保护共享状态。</div>
+        <div class="tl-tags"><span class="tag tag-orange">重构</span><span class="tag tag-blue">FreeRTOS</span></div>
+      </div>
+
+      <div class="tl-item">
+        <span class="tl-ver">V1.12</span><span class="tl-date">2026-05</span>
+        <div class="tl-title">MQTT 初版</div>
+        <div class="tl-desc">引入 MQTT 通信功能。PubSubClient 连接 EMQX Broker，实现基础的主题订阅和消息发布。</div>
+        <div class="tl-tags"><span class="tag tag-blue">MQTT</span><span class="tag tag-orange">新功能</span></div>
+      </div>
+
+      <div class="tl-item">
+        <span class="tl-ver">V1.11</span><span class="tl-date">当前</span>
+        <div class="tl-title">传感器 + OLED + 按键完善</div>
+        <div class="tl-desc">GL5516 光敏传感器、DS18B20 异步温度读取、SH1106 OLED 显示、双按键交互（总开关+模式切换）、继电器双路控制。</div>
+        <div class="tl-tags"><span class="tag tag-green">传感器</span><span class="tag tag-purple">OLED</span><span class="tag tag-orange">按键</span></div>
+      </div>
+
+      <div class="tl-item">
+        <span class="tl-ver">V1.0</span><span class="tl-date">初始</span>
+        <div class="tl-title">项目初始化</div>
+        <div class="tl-desc">ESP32-C3 基础工程搭建，Arduino 框架配置，WiFi 连接模块。硬件引脚分配定义。</div>
+        <div class="tl-tags"><span class="tag tag-blue">初始化</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 固件代码结构 ═══════════════ -->
+<section id="code-structure">
+  <div class="container">
+    <h2 class="section-title">固件代码结构</h2>
+    <p class="section-desc">9 个功能模块，约 1200 行 C++ 代码，模块化清晰</p>
+
+    <table class="spec-table">
+      <tr><th>PCT-100.ino</th><td>主程序入口（setup + loop），FreeRTOS 三线程调度，状态决策逻辑 ~200 行</td></tr>
+      <tr><th>MqttManager.cpp</th><td>MQTT 通信核心，连接/重连/发布/订阅/指令分发，5 条指令全实现 ~470 行</td></tr>
+      <tr><th>NeoPixelManager.cpp</th><td>WS2812 LED 驱动，6 种灯效模式动画，颜色插值算法 ~280 行</td></tr>
+      <tr><th>WiFiManager.cpp</th><td>WiFi 连接/重连，串口配网交互，NVS 持久化 ~130 行</td></tr>
+      <tr><th>SensorManager.cpp</th><td>GL5516 光敏 ADC + DS18B20 OneWire 温度，异步转换支持 ~90 行</td></tr>
+      <tr><th>exti.cpp</th><td>KEY2 外部中断处理，模式切换逻辑，长按/短按判定 ~100 行</td></tr>
+      <tr><th>display.cpp</th><td>SH1106 OLED 驱动，状态信息布局，I²C 通信 ~50 行</td></tr>
+      <tr><th>key.cpp</th><td>KEY1 按键扫描，消抖处理，总开关状态切换 ~25 行</td></tr>
+      <tr><th>relay.cpp</th><td>双路继电器 GPIO 驱动，4 状态组合控制 ~15 行</td></tr>
+      <tr><th>version.h</th><td>版本号、设备 ID、项目信息宏定义</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════ 实训价值 ═══════════════ -->
+<section id="value" class="alt">
+  <div class="container">
+    <h2 class="section-title">教学实训价值</h2>
+    <p class="section-desc">PCT-100 覆盖的课程知识点与技能训练目标</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">📡</div>
+        <h3>物联网通信</h3>
+        <ul>
+          <li>MQTT 协议原理与实践</li>
+          <li>发布/订阅模式理解</li>
+          <li>JSON 数据序列化</li>
+          <li>无线网络配网流程</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔌</div>
+        <h3>嵌入式开发</h3>
+        <ul>
+          <li>FreeRTOS 多线程编程</li>
+          <li>互斥量与线程安全</li>
+          <li>GPIO/ADC/I²C/OneWire 接口</li>
+          <li>中断与轮询混合架构</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚙️</div>
+        <h3>自动控制</h3>
+        <ul>
+          <li>传感器信号采集与处理</li>
+          <li>滞回控制算法（ON/OFF 阈值）</li>
+          <li>消抖逻辑设计（500ms）</li>
+          <li>手动/自动模式切换</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔧</div>
+        <h3>工程实践</h3>
+        <ul>
+          <li>模块化代码架构</li>
+          <li>NVS 非易失性存储</li>
+          <li>串口调试与诊断</li>
+          <li>Git 版本控制</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ Footer ═══════════════ -->
+<footer>
+  <div class="container">
+    <p style="font-size:1.05rem; font-weight:700; color:#e2e8f0; margin-bottom:6px;">PCT-100 项目开发日志</p>
+    <p>固件 V1.11 · 设备 ID：PCT_100_020 · 作者：hzy&lz</p>
+    <p style="margin-top:12px;">
+      <a href="index.html">← 产品说明书</a> &nbsp;|&nbsp;
+      <a href="guide.html">MQTT 实训指南 →</a>
+    </p>
+    <p style="margin-top:16px; color:#64748b;">© 2026 hzy&lz · 使用 <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a> 发布</p>
+  </div>
+</footer>
+
+</body>
+</html>
